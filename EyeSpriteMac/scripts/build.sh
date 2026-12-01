@@ -6,11 +6,20 @@ cd "$(dirname "$0")/.."
 CONFIG="${1:-release}"
 APP="dist/EyeSprite.app"
 
-# 沙箱里 SwiftPM 的 manifest 编译会被二次沙箱拦住，这里关掉 SwiftPM 自身的沙箱
-echo "==> swift build -c $CONFIG"
-swift build -c "$CONFIG" --disable-sandbox
+# 默认产出通用二进制（Apple Silicon + Intel 都能原生跑）。
+# 设 UNIVERSAL=0 可只编译当前架构，本地调试更快。
+ARCH_ARGS=""
+if [ "${UNIVERSAL:-1}" != "0" ]; then
+    ARCH_ARGS="--arch arm64 --arch x86_64"
+fi
 
-BIN="$(swift build -c "$CONFIG" --disable-sandbox --show-bin-path)/EyeSprite"
+# 沙箱里 SwiftPM 的 manifest 编译会被二次沙箱拦住，这里关掉 SwiftPM 自身的沙箱
+echo "==> swift build -c $CONFIG $ARCH_ARGS"
+# shellcheck disable=SC2086
+swift build -c "$CONFIG" --disable-sandbox $ARCH_ARGS
+
+# shellcheck disable=SC2086
+BIN="$(swift build -c "$CONFIG" --disable-sandbox $ARCH_ARGS --show-bin-path)/EyeSprite"
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
@@ -22,5 +31,6 @@ fi
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 
 codesign --force --sign - --timestamp=none "$APP" >/dev/null 2>&1 || echo "warn: codesign skipped"
+echo "==> arch: $(lipo -archs "$APP/Contents/MacOS/EyeSprite" 2>/dev/null || echo unknown)"
 echo "==> $APP"
 du -sh "$APP"

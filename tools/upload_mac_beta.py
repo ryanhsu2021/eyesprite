@@ -136,6 +136,18 @@ def get_token():
 def main():
     dry = "--dry-run" in sys.argv
     files = collect_files()
+    # --only 子串过滤，便于单独补传某个文件（如 workflow）
+    only = None
+    for i, arg in enumerate(sys.argv):
+        if arg == "--only" and i + 1 < len(sys.argv):
+            only = sys.argv[i + 1]
+        elif arg.startswith("--only="):
+            only = arg.split("=", 1)[1]
+    if only:
+        files = [f for f in files if only in f]
+        if not files:
+            print(f"没有匹配 --only {only} 的文件", file=sys.stderr)
+            return 2
     print(f"待提交文件：{len(files)} 个，共 {sum((ROOT / f).stat().st_size for f in files) / 1024 / 1024:.2f} MB")
     if dry:
         for f in files:
@@ -224,6 +236,9 @@ def main():
         print(f"更新分支失败：{code}", file=sys.stderr)
         return 1
     print(f"已提交：{newcommit['sha'][:12]} -> {BRANCH}")
+    if only:
+        print("（--only 模式：跳过 Release 步骤）")
+        return 0
 
     # 3. 创建预发布 Release（若已存在则复用，避免重复运行报 422）
     code, rel_info = api("GET", f"repos/{REPO}/releases/tags/{TAG}", token)

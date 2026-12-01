@@ -16,12 +16,17 @@ permissions:
 
 jobs:
   build-and-release:
-    runs-on: macos-14
+    # macos-13 已于 2025-12-04 退役；macos-14/15 在公共仓库默认是 arm64 配置，
+    # 部分账号不可用（报 configuration ... not supported）。macos-15-intel 是官方
+    # 提供的 x86_64 镜像，可用到 2027-08，配合 build.sh 的通用二进制最稳。
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
 
       - name: Build and package
         working-directory: EyeSpriteMac
+        env:
+          UNIVERSAL: "1"
         run: |
           chmod +x scripts/*.sh
           # 图标是二进制、不进源码仓库；用仓库内的脚本现场生成
