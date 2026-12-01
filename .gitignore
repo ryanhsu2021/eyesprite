@@ -1,6 +1,8 @@
 # 构建产物（体积大，不入库）
 EyeGuardian/bin/
 EyeGuardian/obj/
+tools/**/bin/
+tools/**/obj/
 dist/
 *.user
 
@@ -18,3 +20,16 @@ ref-EyesGuard/
 # 系统文件
 Thumbs.db
 .DS_Store
+
+# macOS 版构建产物与开发证据
+EyeSpriteMac/.build/
+EyeSpriteMac/dist/
+EyeSpriteMac/Resources/AppIcon.iconset/
+EyeSpriteMac/screenshots/mac-settings-full.png
+EyeSpriteMac/screenshots/修复验证-*.png
+.swiftpm/
+
+# 本地交付物 / 系统文件（安装包走 Release，不入库）
+dist/*.exe
+.DS_Store
+.workbuddy/
