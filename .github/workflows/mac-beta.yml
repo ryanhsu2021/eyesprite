@@ -1,0 +1,67 @@
+name: macOS Beta Release
+
+# Mac 版源码或本工作流推送到 main 时，自动在 macOS  runner 上编译、打包并发布预发布版。
+# 使用 GitHub Actions 自带的 GITHUB_TOKEN，无需本地 PAT。
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'EyeSpriteMac/**'
+      - '.github/workflows/mac-beta.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and package
+        working-directory: EyeSpriteMac
+        run: |
+          chmod +x scripts/*.sh
+          # 图标是二进制、不进源码仓库；用仓库内的脚本现场生成
+          swift scripts/make-icon.swift
+          ./scripts/build.sh
+          ./scripts/package.sh
+
+      - name: Publish pre-release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        working-directory: EyeSpriteMac
+        run: |
+          ZIP="dist/EyeSprite-mac-0.1.0-beta.zip"
+          TAG="v0.1.0-mac-beta"
+          cat > /tmp/notes.md <<'EOF'
+          ## 护眼精灵 macOS Beta 0.1.0
+
+          首个 macOS 版本，原生 SwiftUI + AppKit，常驻菜单栏，不是套壳应用。Windows 正式版仍为 v0.2，本 Release 只包含 Mac Beta。
+
+          ### 功能
+          - 双档节奏：默认 30 分钟短休 1 分钟、60 分钟长休 5 分钟，四项可调
+          - 全屏休息遮罩（多屏）、圆环倒计时、当前时间、16 条可编辑提示语
+          - 强制休息（不可跳过，开关默认关闭、可随时撤回）
+          - 空闲检测（默认关闭，展开原理说明）、长休前 60 秒通知、提示音
+          - 今日 / 7 天 / 累计统计，中英双语，开机自启（SMAppService）
+          - 界面固定浅色，修复深色模式下原生控件白底白字的问题
+
+          ### 已知限制（Beta）
+          - 未做苹果公证：首次打开需右键 →「打开」
+          - 开机自启需把 App 放进 `/Applications` 后才生效
+          - 空闲检测未做系统音频判断，非全屏看视频且长时间不动键鼠可能被判为离开
+
+          ### 安装
+          解压 zip，把 `EyeSprite.app` 拖进「应用程序」。要求 macOS 13+。数据仅存本机：`~/Library/Application Support/EyeSprite/`。
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ZIP" --clobber
+          else
+            gh release create "$TAG" "$ZIP" \
+              --title "护眼精灵 macOS 0.1.0 Beta" \
+              --notes-file /tmp/notes.md \
+              --prerelease
+          fi
