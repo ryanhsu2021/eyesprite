@@ -4,7 +4,7 @@ Windows 版（`../EyeGuardian`，WPF/.NET 9）的同款实现，为 macOS 重写
 
 > **当前状态：Beta。** 功能已跑通，但尚未经过大规模实机验证，建议先小范围试用；有问题欢迎提 Issue。
 >
-> 下载：[EyeSprite-mac-0.1.0-beta.zip](https://github.com/ryanhsu2021/eyesprite/releases/download/v0.1.0-mac-beta/EyeSprite-mac-0.1.0-beta.zip)（1.3 MB，macOS 13+）
+> 下载：[EyeSprite-mac-0.1.0-beta.zip](https://github.com/ryanhsu2021/eyesprite/releases/download/v0.1.0-mac-beta/EyeSprite-mac-0.1.0-beta.zip)（1.5 MB，通用二进制，macOS 13+）
 
 ## 功能（与 Windows 版一致）
 

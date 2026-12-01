@@ -6,7 +6,7 @@ Windows 护眼提醒工具：托盘常驻，按护眼节奏提醒休息，休息
 当前版本：Windows **v0.2（正式）**，macOS **v0.1.0-beta（Beta）**。
 
 - Windows 安装包：[EyeSprite-Setup-0.2.exe](https://github.com/ryanhsu2021/eyesprite/releases/download/v0.2/EyeSprite-Setup-0.2.exe)（60 MB）
-- macOS Beta：[EyeSprite-mac-0.1.0-beta.zip](https://github.com/ryanhsu2021/eyesprite/releases/download/v0.1.0-mac-beta/EyeSprite-mac-0.1.0-beta.zip)（1.3 MB，需 macOS 13+；Beta 版本，建议先小范围试用）
+- macOS Beta：[EyeSprite-mac-0.1.0-beta.zip](https://github.com/ryanhsu2021/eyesprite/releases/download/v0.1.0-mac-beta/EyeSprite-mac-0.1.0-beta.zip)（1.5 MB，通用二进制，Apple Silicon 与 Intel 都能原生运行，需 macOS 13+；Beta 版本，建议先小范围试用）
 - 在线文档：[ryanhsu2021.github.io/eyesprite](https://ryanhsu2021.github.io/eyesprite/)
 - 全部版本：[Releases](https://github.com/ryanhsu2021/eyesprite/releases)
 
